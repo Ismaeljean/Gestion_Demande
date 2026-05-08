@@ -1,0 +1,270 @@
+{
+	"user": 1,
+	"datas": [
+		{
+			"code": "CHAMP_FORMULAIRE",
+			"name": "CHAMP_FORMULAIRE"
+		},
+		{
+			"code": "VIEW_CHAMP_FORMULAIRE",
+			"parentCode": "CHAMP_FORMULAIRE",
+			"name": "VIEW CHAMP_FORMULAIRE"
+		},
+		{
+			"code": "CREATE_CHAMP_FORMULAIRE",
+			"parentCode": "CHAMP_FORMULAIRE",
+			"name": "CREATE CHAMP_FORMULAIRE"
+		},
+		{
+			"code": "UPDATE_CHAMP_FORMULAIRE",
+			"parentCode": "CHAMP_FORMULAIRE",
+			"name": "UPDATE CHAMP_FORMULAIRE"
+		},
+		{
+			"code": "DELETE_CHAMP_FORMULAIRE",
+			"parentCode": "CHAMP_FORMULAIRE",
+			"name": "DELETE CHAMP_FORMULAIRE"
+		},
+		{
+			"code": "DEMANDE",
+			"name": "DEMANDE"
+		},
+		{
+			"code": "VIEW_DEMANDE",
+			"parentCode": "DEMANDE",
+			"name": "VIEW DEMANDE"
+		},
+		{
+			"code": "CREATE_DEMANDE",
+			"parentCode": "DEMANDE",
+			"name": "CREATE DEMANDE"
+		},
+		{
+			"code": "UPDATE_DEMANDE",
+			"parentCode": "DEMANDE",
+			"name": "UPDATE DEMANDE"
+		},
+		{
+			"code": "DELETE_DEMANDE",
+			"parentCode": "DEMANDE",
+			"name": "DELETE DEMANDE"
+		},
+		{
+			"code": "ETAPE_VALIDATION",
+			"name": "ETAPE_VALIDATION"
+		},
+		{
+			"code": "VIEW_ETAPE_VALIDATION",
+			"parentCode": "ETAPE_VALIDATION",
+			"name": "VIEW ETAPE_VALIDATION"
+		},
+		{
+			"code": "CREATE_ETAPE_VALIDATION",
+			"parentCode": "ETAPE_VALIDATION",
+			"name": "CREATE ETAPE_VALIDATION"
+		},
+		{
+			"code": "UPDATE_ETAPE_VALIDATION",
+			"parentCode": "ETAPE_VALIDATION",
+			"name": "UPDATE ETAPE_VALIDATION"
+		},
+		{
+			"code": "DELETE_ETAPE_VALIDATION",
+			"parentCode": "ETAPE_VALIDATION",
+			"name": "DELETE ETAPE_VALIDATION"
+		},
+		{
+			"code": "ETAPE_WORKFLOW",
+			"name": "ETAPE_WORKFLOW"
+		},
+		{
+			"code": "VIEW_ETAPE_WORKFLOW",
+			"parentCode": "ETAPE_WORKFLOW",
+			"name": "VIEW ETAPE_WORKFLOW"
+		},
+		{
+			"code": "CREATE_ETAPE_WORKFLOW",
+			"parentCode": "ETAPE_WORKFLOW",
+			"name": "CREATE ETAPE_WORKFLOW"
+		},
+		{
+			"code": "UPDATE_ETAPE_WORKFLOW",
+			"parentCode": "ETAPE_WORKFLOW",
+			"name": "UPDATE ETAPE_WORKFLOW"
+		},
+		{
+			"code": "DELETE_ETAPE_WORKFLOW",
+			"parentCode": "ETAPE_WORKFLOW",
+			"name": "DELETE ETAPE_WORKFLOW"
+		},
+		{
+			"code": "HISTORIQUE_ACTION",
+			"name": "HISTORIQUE_ACTION"
+		},
+		{
+			"code": "VIEW_HISTORIQUE_ACTION",
+			"parentCode": "HISTORIQUE_ACTION",
+			"name": "VIEW HISTORIQUE_ACTION"
+		},
+		{
+			"code": "CREATE_HISTORIQUE_ACTION",
+			"parentCode": "HISTORIQUE_ACTION",
+			"name": "CREATE HISTORIQUE_ACTION"
+		},
+		{
+			"code": "UPDATE_HISTORIQUE_ACTION",
+			"parentCode": "HISTORIQUE_ACTION",
+			"name": "UPDATE HISTORIQUE_ACTION"
+		},
+		{
+			"code": "DELETE_HISTORIQUE_ACTION",
+			"parentCode": "HISTORIQUE_ACTION",
+			"name": "DELETE HISTORIQUE_ACTION"
+		},
+		{
+			"code": "JOURNAL_AUDIT",
+			"name": "JOURNAL_AUDIT"
+		},
+		{
+			"code": "VIEW_JOURNAL_AUDIT",
+			"parentCode": "JOURNAL_AUDIT",
+			"name": "VIEW JOURNAL_AUDIT"
+		},
+		{
+			"code": "CREATE_JOURNAL_AUDIT",
+			"parentCode": "JOURNAL_AUDIT",
+			"name": "CREATE JOURNAL_AUDIT"
+		},
+		{
+			"code": "UPDATE_JOURNAL_AUDIT",
+			"parentCode": "JOURNAL_AUDIT",
+			"name": "UPDATE JOURNAL_AUDIT"
+		},
+		{
+			"code": "DELETE_JOURNAL_AUDIT",
+			"parentCode": "JOURNAL_AUDIT",
+			"name": "DELETE JOURNAL_AUDIT"
+		},
+		{
+			"code": "NOTIFICATION",
+			"name": "NOTIFICATION"
+		},
+		{
+			"code": "VIEW_NOTIFICATION",
+			"parentCode": "NOTIFICATION",
+			"name": "VIEW NOTIFICATION"
+		},
+		{
+			"code": "CREATE_NOTIFICATION",
+			"parentCode": "NOTIFICATION",
+			"name": "CREATE NOTIFICATION"
+		},
+		{
+			"code": "UPDATE_NOTIFICATION",
+			"parentCode": "NOTIFICATION",
+			"name": "UPDATE NOTIFICATION"
+		},
+		{
+			"code": "DELETE_NOTIFICATION",
+			"parentCode": "NOTIFICATION",
+			"name": "DELETE NOTIFICATION"
+		},
+		{
+			"code": "PIECE_JOINTE",
+			"name": "PIECE_JOINTE"
+		},
+		{
+			"code": "VIEW_PIECE_JOINTE",
+			"parentCode": "PIECE_JOINTE",
+			"name": "VIEW PIECE_JOINTE"
+		},
+		{
+			"code": "CREATE_PIECE_JOINTE",
+			"parentCode": "PIECE_JOINTE",
+			"name": "CREATE PIECE_JOINTE"
+		},
+		{
+			"code": "UPDATE_PIECE_JOINTE",
+			"parentCode": "PIECE_JOINTE",
+			"name": "UPDATE PIECE_JOINTE"
+		},
+		{
+			"code": "DELETE_PIECE_JOINTE",
+			"parentCode": "PIECE_JOINTE",
+			"name": "DELETE PIECE_JOINTE"
+		},
+		{
+			"code": "TYPE_DOCUMENT",
+			"name": "TYPE_DOCUMENT"
+		},
+		{
+			"code": "VIEW_TYPE_DOCUMENT",
+			"parentCode": "TYPE_DOCUMENT",
+			"name": "VIEW TYPE_DOCUMENT"
+		},
+		{
+			"code": "CREATE_TYPE_DOCUMENT",
+			"parentCode": "TYPE_DOCUMENT",
+			"name": "CREATE TYPE_DOCUMENT"
+		},
+		{
+			"code": "UPDATE_TYPE_DOCUMENT",
+			"parentCode": "TYPE_DOCUMENT",
+			"name": "UPDATE TYPE_DOCUMENT"
+		},
+		{
+			"code": "DELETE_TYPE_DOCUMENT",
+			"parentCode": "TYPE_DOCUMENT",
+			"name": "DELETE TYPE_DOCUMENT"
+		},
+		{
+			"code": "USER",
+			"name": "USER"
+		},
+		{
+			"code": "VIEW_USER",
+			"parentCode": "USER",
+			"name": "VIEW USER"
+		},
+		{
+			"code": "CREATE_USER",
+			"parentCode": "USER",
+			"name": "CREATE USER"
+		},
+		{
+			"code": "UPDATE_USER",
+			"parentCode": "USER",
+			"name": "UPDATE USER"
+		},
+		{
+			"code": "DELETE_USER",
+			"parentCode": "USER",
+			"name": "DELETE USER"
+		},
+		{
+			"code": "VALEUR_CHAMP",
+			"name": "VALEUR_CHAMP"
+		},
+		{
+			"code": "VIEW_VALEUR_CHAMP",
+			"parentCode": "VALEUR_CHAMP",
+			"name": "VIEW VALEUR_CHAMP"
+		},
+		{
+			"code": "CREATE_VALEUR_CHAMP",
+			"parentCode": "VALEUR_CHAMP",
+			"name": "CREATE VALEUR_CHAMP"
+		},
+		{
+			"code": "UPDATE_VALEUR_CHAMP",
+			"parentCode": "VALEUR_CHAMP",
+			"name": "UPDATE VALEUR_CHAMP"
+		},
+		{
+			"code": "DELETE_VALEUR_CHAMP",
+			"parentCode": "VALEUR_CHAMP",
+			"name": "DELETE VALEUR_CHAMP"
+		}
+
+	]
+}
