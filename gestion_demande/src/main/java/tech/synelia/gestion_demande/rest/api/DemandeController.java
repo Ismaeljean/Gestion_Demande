@@ -52,7 +52,7 @@ public class DemandeController {
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Request<DemandeDto> request = mapper.readValue(requestJson, new TypeReference<Request<DemandeDto>>() {});
-        Response<DemandeDto> response = demandeBusiness.saveBrouillon(request, new Locale("fr"));
+        Response<DemandeDto> response = demandeBusiness.submitDemande(request, new Locale("fr"));
         if (response.isHasError() || response.getItems() == null || response.getItems().isEmpty()) {
         	String code = (response.getStatus() != null ? response.getStatus().getCode().toString() : "N/A");
         	String msg = (response.getStatus() != null ? response.getStatus().getMessage() : "Unknown error");

@@ -539,6 +539,10 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 				Demande demande = items.get(i);
 				DemandeDto dto = request.getDatas().get(i);
 
+				// Nettoyer les collections auto-peuplées par le DemandeTransformer (qui copie les IDs)
+				demande.setValeursChamps(new ArrayList<>());
+				demande.setPiecesJointes(new ArrayList<>());
+
 				// Ajouter les ValeurChamps à la demande (cascade ALL s'occupe de la sauvegarde)
 				if (dto.getValeursChamps() != null && !dto.getValeursChamps().isEmpty()) {
 					for (ValeurChampDto vcDto : dto.getValeursChamps()) {
@@ -546,6 +550,10 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 							ChampFormulaire cf = champFormulaireRepository.findById(vcDto.getChampFormulaireId()).orElse(null);
 							if (cf != null) {
 								ValeurChamp vc = ValeurChampTransformer.INSTANCE.toEntity(vcDto, cf, demande);
+								// S'assurer que l'ID est null pour une nouvelle entité
+								if (vcDto.getId() == null || vcDto.getId() <= 0) {
+									vc.setId(null);
+								}
 								vc.setCreatedBy(request.getUser());
 								vc.setCreatedAt(Utilities.getCurrentDate());
 								vc.setIsDeleted(false);
@@ -559,9 +567,17 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 				if (dto.getPiecesJointes() != null && !dto.getPiecesJointes().isEmpty()) {
 					for (PieceJointeDto pjDto : dto.getPiecesJointes()) {
 						PieceJointe pj = PieceJointeTransformer.INSTANCE.toEntity(pjDto, demande);
+						// S'assurer que l'ID est null pour une nouvelle entité
+						if (pjDto.getId() == null || pjDto.getId() <= 0) {
+							pj.setId(null);
+						}
 						pj.setCreatedBy(request.getUser());
 						pj.setCreatedAt(Utilities.getCurrentDate());
 						pj.setIsDeleted(false);
+						// Fallback pour cheminFichier si non fourni (nullable=false en DB)
+						if (pj.getCheminFichier() == null) {
+							pj.setCheminFichier(pj.getNomFichier());
+						}
 						// Gérer pieceRequise manuellement
 						if (pjDto.getPieceRequiseId() != null && pjDto.getPieceRequiseId() > 0) {
 							PieceRequise pr = pieceRequiseRepository.findById(pjDto.getPieceRequiseId()).orElse(null);
@@ -763,6 +779,8 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 				}
 
 				entityToSave = new Demande();
+				entityToSave.setValeursChamps(new ArrayList<>());
+				entityToSave.setPiecesJointes(new ArrayList<>());
 				entityToSave.setCreatedBy(request.getUser());
 				entityToSave.setCreatedAt(Utilities.getCurrentDate());
 				entityToSave.setIsDeleted(false);
@@ -883,6 +901,10 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 						pj.setCreatedBy(request.getUser());
 						pj.setCreatedAt(Utilities.getCurrentDate());
 						pj.setIsDeleted(false);
+						// Fallback pour cheminFichier si non fourni (nullable=false en DB)
+						if (pj.getCheminFichier() == null) {
+							pj.setCheminFichier(pj.getNomFichier());
+						}
 						// Gérer pieceRequise manuellement
 						if (pjDto.getPieceRequiseId() != null && pjDto.getPieceRequiseId() > 0) {
 							PieceRequise pr = pieceRequiseRepository.findById(pjDto.getPieceRequiseId()).orElse(null);

@@ -29,7 +29,7 @@ import tech.synelia.gestion_demande.utils.dto.*;
  * @author Geo
  *
  */
-@Mapper
+@Mapper(uses = {ValeurChampTransformer.class, PieceJointeTransformer.class})
 public interface DemandeTransformer {
 
 	DemandeTransformer INSTANCE = Mappers.getMapper(DemandeTransformer.class);
