@@ -57,9 +57,11 @@ public interface PieceJointeTransformer {
 																																														return dto;
     }
 
+	@Named("toFullDto")
 	@IterableMapping(qualifiedByName = "toFullDto")
     List<PieceJointeDto> toDtos(List<PieceJointe> entities) throws ParseException;
 
+	@Named("toLiteDto")
 	@IterableMapping(qualifiedByName = "toLiteDto")
 	default List<PieceJointeDto> toLiteDtos(List<PieceJointe> entities) {
 		if (entities == null || entities.isEmpty()) {

@@ -57,9 +57,11 @@ public interface ValeurChampTransformer {
 																																										return dto;
     }
 
+	@Named("toFullDto")
 	@IterableMapping(qualifiedByName = "toFullDto")
     List<ValeurChampDto> toDtos(List<ValeurChamp> entities) throws ParseException;
 
+	@Named("toLiteDto")
 	@IterableMapping(qualifiedByName = "toLiteDto")
 	default List<ValeurChampDto> toLiteDtos(List<ValeurChamp> entities) {
 		if (entities == null || entities.isEmpty()) {

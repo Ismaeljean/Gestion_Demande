@@ -666,10 +666,8 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 						ValeurChamp existingVc = existingVcMap.get(vcDto.getChampFormulaireId());
 						
 						if (existingVc != null) {
-							// Update existing valeurChamp
-							if (Utilities.notBlank(vcDto.getValeur())) {
-								existingVc.setValeur(vcDto.getValeur());
-							}
+							// Update existing valeurChamp (toujours mettre à jour, même si vide)
+							existingVc.setValeur(vcDto.getValeur());
 							existingVc.setUpdatedBy(request.getUser());
 							existingVc.setUpdatedAt(Utilities.getCurrentDate());
 							valeurChampRepository.save(existingVc);
@@ -860,33 +858,50 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 				Demande entityToSave = items.get(i);
 				DemandeDto dto = request.getDatas().get(i);
 
-				// Ajouter les ValeurChamps à la demande (cascade ALL s'occupe de la sauvegarde)
+				// Fusionner les ValeurChamps (merge au lieu de delete+recreate)
+				List<ValeurChamp> existingVcs = new ArrayList<>();
+				if (entityToSave.getId() != null && entityToSave.getId() > 0) {
+					existingVcs = valeurChampRepository.findByDemandeId(entityToSave.getId(), false);
+				}
+				Map<Long, ValeurChamp> existingVcMap = new HashMap<>();
+				for (ValeurChamp vc : existingVcs) {
+					if (vc.getChampFormulaire() != null && vc.getChampFormulaire().getId() != null) {
+						existingVcMap.put(vc.getChampFormulaire().getId().longValue(), vc);
+					}
+				}
+				Set<Long> submittedChampIds = new HashSet<>();
 				if (dto.getValeursChamps() != null && !dto.getValeursChamps().isEmpty()) {
-					// Supprimer les anciennes valeurs si c'est une mise à jour
-					if (entityToSave.getId() != null && entityToSave.getId() > 0) {
-						List<ValeurChamp> oldValeurs = valeurChampRepository.findByDemandeId(entityToSave.getId(), false);
-						if (oldValeurs != null) {
-							for (ValeurChamp vc : oldValeurs) {
-								vc.setIsDeleted(true);
-								valeurChampRepository.save(vc);
+					for (ValeurChampDto vcDto : dto.getValeursChamps()) {
+						if (vcDto.getChampFormulaireId() != null && vcDto.getChampFormulaireId() > 0) {
+							Long champId = vcDto.getChampFormulaireId().longValue();
+							submittedChampIds.add(champId);
+							ValeurChamp existingVc = existingVcMap.get(champId);
+							if (existingVc != null) {
+								existingVc.setValeur(vcDto.getValeur());
+								existingVc.setUpdatedBy(request.getUser());
+								existingVc.setUpdatedAt(Utilities.getCurrentDate());
+							} else {
+								ChampFormulaire cf = champFormulaireRepository.findById(vcDto.getChampFormulaireId()).orElse(null);
+								if (cf != null) {
+									ValeurChamp newVc = ValeurChampTransformer.INSTANCE.toEntity(vcDto, cf, entityToSave);
+									newVc.setId(null);
+									newVc.setCreatedBy(request.getUser());
+									newVc.setCreatedAt(Utilities.getCurrentDate());
+									newVc.setIsDeleted(false);
+									entityToSave.getValeursChamps().add(newVc);
+								}
 							}
 						}
 					}
-					for (ValeurChampDto vcDto : dto.getValeursChamps()) {
-						if (vcDto.getChampFormulaireId() != null && vcDto.getChampFormulaireId() > 0) {
-							ChampFormulaire cf = champFormulaireRepository.findById(vcDto.getChampFormulaireId()).orElse(null);
-							if (cf != null) {
-								ValeurChamp vc = ValeurChampTransformer.INSTANCE.toEntity(vcDto, cf, entityToSave);
-								// S'assurer que l'ID est null pour une nouvelle entité
-								if (vcDto.getId() == null || vcDto.getId() <= 0) {
-									vc.setId(null);
-								}
-								vc.setCreatedBy(request.getUser());
-								vc.setCreatedAt(Utilities.getCurrentDate());
-								vc.setIsDeleted(false);
-								entityToSave.getValeursChamps().add(vc);
-							}
-						}
+				}
+				// Soft-delete les VC qui ne sont plus dans la soumission
+				for (ValeurChamp vc : existingVcs) {
+					Long champId = vc.getChampFormulaire() != null && vc.getChampFormulaire().getId() != null
+							? vc.getChampFormulaire().getId().longValue() : null;
+					if (champId != null && !submittedChampIds.contains(champId)) {
+						vc.setIsDeleted(true);
+						vc.setUpdatedBy(request.getUser());
+						vc.setUpdatedAt(Utilities.getCurrentDate());
 					}
 				}
 

@@ -1147,7 +1147,7 @@ export class CreateRequestComponent implements OnInit, OnDestroy {
         const valeursChamps = this.buildValeursChamps();
 
         const dto: DemandeDto = {
-            id: this.currentDemande?.id, // undefined si création → le backend gère
+            id: this.currentDemande?.id,
             userId: this.currentUser.id,
             typeDocumentId: this.typeDocument.id,
             statut: StatutDemande.BROUILLON,
@@ -1156,21 +1156,23 @@ export class CreateRequestComponent implements OnInit, OnDestroy {
             commentaireDemandeur: this.demandeForm.get('commentaireDemandeur')?.value ?? ''
         };
 
-        this.demandeService.saveAsDraft(dto)
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-                next: (demande) => {
-                    this.currentDemande = demande;
-                    this.isEditMode = true;
-                    this.isLoading = false;
-                    this.snackBar.open('Brouillon enregistré !', 'OK', { duration: 4000 });
-                },
-                error: (err) => {
-                    this.isLoading = false;
-                    console.error('Erreur sauvegarde brouillon:', err);
-                    this.snackBar.open('Erreur lors de l\'enregistrement', 'OK', { duration: 5000 });
-                }
-            });
+        const obs$ = this.currentDemande?.id
+            ? this.demandeService.updateDraft(dto)
+            : this.demandeService.saveAsDraft(dto);
+
+        obs$.pipe(takeUntil(this.destroy$)).subscribe({
+            next: (demande) => {
+                this.currentDemande = demande;
+                this.isEditMode = true;
+                this.isLoading = false;
+                this.snackBar.open('Brouillon enregistré !', 'OK', { duration: 4000 });
+            },
+            error: (err) => {
+                this.isLoading = false;
+                console.error('Erreur sauvegarde brouillon:', err);
+                this.snackBar.open('Erreur lors de l\'enregistrement', 'OK', { duration: 5000 });
+            }
+        });
     }
 
 
@@ -1183,35 +1185,48 @@ export class CreateRequestComponent implements OnInit, OnDestroy {
         this.typeDocument.champsFormulaire.forEach(champ => {
             const value = this.demandeForm.get(champ.nom)?.value;
 
-            if (value !== null && value !== undefined && value !== '') {
-                let valeurFinale: string;
+            let valeurFinale: string;
 
-                if (champ.typeChamp === TypeChamp.DATE) {
-                    let date: Date;
+            if (champ.typeChamp === TypeChamp.DATE) {
+                let date: Date;
 
-                    if (value instanceof Date) {
-                        date = value;
-                    } else if (typeof value === 'string') {
-                        date = new Date(value);
-                    } else {
-                        date = new Date(value);
-                    }
-
-                    if (!isNaN(date.getTime())) {
-                        valeurFinale = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-                    } else {
-                        valeurFinale = String(value);
-                    }
+                if (value instanceof Date) {
+                    date = value;
+                } else if (typeof value === 'string') {
+                    date = new Date(value);
                 } else {
-                    valeurFinale = typeof value === 'object' ? JSON.stringify(value) : String(value);
+                    date = new Date(value);
                 }
 
-                valeursChamps.push({
-                    id: 0,
-                    champFormulaireId: champ.id,
-                    valeur: valeurFinale
-                });
+                if (!isNaN(date.getTime())) {
+                    valeurFinale = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                } else {
+                    valeurFinale = String(value);
+                }
+            } else if (champ.typeChamp === TypeChamp.CHECKBOX) {
+                valeurFinale = value ? 'true' : 'false';
+            } else if (value === null || value === undefined || value === '') {
+                valeurFinale = '';
+            } else {
+                valeurFinale = typeof value === 'object' ? JSON.stringify(value) : String(value);
             }
+
+            // En mode édition, récupérer le vrai ID depuis les valeurs existantes
+            let existingId = 0;
+            if (this.isEditMode && this.currentDemande?.valeursChamps) {
+                const existing = this.currentDemande.valeursChamps.find(
+                    (vc: ValeurChamp) => +vc.champFormulaireId === +champ.id
+                );
+                if (existing && existing.id) {
+                    existingId = existing.id;
+                }
+            }
+
+            valeursChamps.push({
+                id: existingId,
+                champFormulaireId: champ.id,
+                valeur: valeurFinale
+            });
         });
 
         return valeursChamps;

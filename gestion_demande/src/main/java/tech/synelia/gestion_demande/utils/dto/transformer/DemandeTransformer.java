@@ -49,6 +49,8 @@ public interface DemandeTransformer {
 		@Mapping(source="entity.user.id", target="userId"),
 		@Mapping(source="entity.user.nom", target="userNom"),
 		@Mapping(source="entity.user.prenom", target="userPrenom"),
+		@Mapping(source="entity.valeursChamps", target="valeursChamps", qualifiedByName = "toFullDto"),
+		@Mapping(source="entity.piecesJointes", target="piecesJointes", qualifiedByName = "toFullDto"),
 	})
 	DemandeDto toDto(Demande entity) throws ParseException;
 

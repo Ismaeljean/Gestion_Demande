@@ -285,6 +285,49 @@ export class DemandeService {
 		);
 	}
 
+	// updateDraft
+	// Cette méthode est utilisée pour mettre à jour un brouillon existant.
+	/**
+	 * Met à jour un brouillon existant (sans le soumettre).
+	 * Appelle l'endpoint /demande/updateBrouillon.
+	 * @param demandeDto Données du brouillon à mettre à jour
+	 * @returns Observable contenant le brouillon mis à jour
+	 */
+	updateDraft(demandeDto: DemandeDto): Observable<Demande> {
+		return this.authService.getCurrentUser().pipe(
+			switchMap(user => {
+				if (!user?.id) throw new Error('Utilisateur non authentifié');
+
+				const formData = new FormData();
+				const cleanDto = {
+					...demandeDto,
+					piecesJointes: demandeDto.piecesJointes?.map(pj => ({
+						id: pj.id || 0,
+						nomFichier: pj.nomFichier,
+						tailleOctets: pj.tailleOctets,
+						pieceRequiseId: pj.pieceRequiseId
+					})) || []
+				};
+				formData.append('request', JSON.stringify({
+					user: user.id.toString(),
+					isSimpleLoading: false,
+					datas: [cleanDto]
+				}));
+
+				demandeDto.piecesJointes?.forEach(pj => {
+					if (pj.file instanceof File) {
+						formData.append('files', pj.file, pj.file.name);
+					}
+				});
+
+				return this.http.post<Response<Demande>>(`${this.apiUrl}/updateBrouillon`, formData).pipe(
+					map(res => res.items[0]),
+					catchError(this.handleError)
+				);
+			})
+		);
+	}
+
 	// submitDemande
 	// Cette méthode est utilisée pour soumettre un brouillon pour validation.
 	/**

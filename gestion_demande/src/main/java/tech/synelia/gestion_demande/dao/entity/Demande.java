@@ -9,6 +9,8 @@ package tech.synelia.gestion_demande.dao.entity;
 import java.io.Serializable;
 import jakarta.persistence.*;
 
+import org.hibernate.annotations.Where;
+
 import lombok.*;
 
 
@@ -105,9 +107,11 @@ public class Demande implements Serializable, Cloneable {
     private User user        ;
 
     @OneToMany(mappedBy="demande", fetch=FetchType.LAZY, cascade=CascadeType.ALL)
+    @Where(clause = "is_deleted = 0")
     private List<ValeurChamp> valeursChamps;
 
     @OneToMany(mappedBy="demande", fetch=FetchType.LAZY, cascade=CascadeType.ALL)
+    @Where(clause = "is_deleted = 0")
     private List<PieceJointe> piecesJointes;
 
     //----------------------------------------------------------------------
