@@ -171,6 +171,18 @@ public interface EtapeValidationRepository extends JpaRepository<EtapeValidation
 	List<EtapeValidation> findByEtapeWorkflowId(@Param("etapeWorkflowId")Integer etapeWorkflowId, @Param("isDeleted")Boolean isDeleted);
 
 	/**
+	 * Finds EtapeValidation by workflow roleValidateur and statut.
+	 * Used for role-based filtering in validation list.
+	 * 
+	 * @param roleValidateur
+	 * @param statut
+	 * @param isDeleted
+	 * @return List of matching EtapeValidation
+	 */
+	@Query("select e from EtapeValidation e where e.etapeWorkflow.roleValidateur = :roleValidateur and e.statut = :statut and e.isDeleted = :isDeleted")
+	List<EtapeValidation> findByEtapeWorkflowRoleValidateurAndStatut(@Param("roleValidateur")String roleValidateur, @Param("statut")String statut, @Param("isDeleted")Boolean isDeleted);
+
+	/**
 	 * Finds List of EtapeValidation by using etapeValidationDto as a search criteria.
 	 * 
 	 * @param request, em

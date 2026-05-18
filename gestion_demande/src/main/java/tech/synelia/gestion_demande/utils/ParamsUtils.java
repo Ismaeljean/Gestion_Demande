@@ -89,4 +89,7 @@ public class ParamsUtils {
 
 	@Value("${use.otp}")
 	private String useOtp;
+
+	@Value("${template.directory}")
+	private String templateDirectory;
 }

@@ -840,7 +840,7 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 			}
 
 			// Set submission data
-			entityToSave.setStatut("SOUMIS");
+			entityToSave.setStatut("SOUMISE");
 			entityToSave.setDateSoumission(new Date());
 			entityToSave.setDateEnCours(new Date());
 			if (entityToSave.getNumeroReference() == null) {
@@ -940,53 +940,58 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 
 		// Create EtapeValidation, notifications, historique and audit for each saved demande
 			for (Demande savedDemande : itemsSaved) {
-				// Create EtapeValidation from EtapeWorkflow
+				// Create EtapeValidation from EtapeWorkflow (only if none exist yet, to prevent duplicates)
 				if (savedDemande.getTypeDocument() != null) {
-					List<EtapeWorkflow> workflows = etapeWorkflowRepository.findByTypeDocumentId(savedDemande.getTypeDocument().getId(), false);
-					if (workflows != null && !workflows.isEmpty()) {
-						// Sort by niveau
-						workflows.sort((a, b) -> Integer.compare(a.getNiveau(), b.getNiveau()));
-						
-						for (EtapeWorkflow ew : workflows) {
-							EtapeValidation ev = new EtapeValidation();
-							ev.setNiveau(ew.getNiveau());
-							ev.setStatut("EN_ATTENTE");
-							ev.setDateDebut(new Date());
-							ev.setDemande(savedDemande);
-							ev.setEtapeWorkflow(ew);
+					List<EtapeValidation> existingEtapes = etapeValidationRepository.findByDemandeId(savedDemande.getId(), false);
+					if (existingEtapes == null || existingEtapes.isEmpty()) {
+						List<EtapeWorkflow> workflows = etapeWorkflowRepository.findByTypeDocumentId(savedDemande.getTypeDocument().getId(), false);
+						if (workflows != null && !workflows.isEmpty()) {
+							// Sort by niveau
+							workflows.sort((a, b) -> Integer.compare(a.getNiveau(), b.getNiveau()));
 							
-							// Find validator by role
-							if (ew.getRoleValidateur() != null) {
-								List<User> validators = userRepository.findByRole(ew.getRoleValidateur(), false);
-								if (validators != null && !validators.isEmpty()) {
-									ev.setUser(validators.get(0)); // Assign first validator
-									
-									// Create notification for validator
-									Notification notif = new Notification();
-									notif.setCanal("IN_APP");
-									notif.setType("VALIDATION_REQUIRED");
-									notif.setMessage("Nouvelle demande à valider: " + savedDemande.getNumeroReference());
-									notif.setStatutEnvoi("NON_LU");
-									notif.setDateEnvoi(new Date());
-									notif.setUser(validators.get(0));
-									notif.setDemande(savedDemande);
-									notif.setCreatedBy(request.getUser());
-									notif.setCreatedAt(Utilities.getCurrentDate());
-									notif.setIsDeleted(false);
-									notificationRepository.save(notif);
+							for (EtapeWorkflow ew : workflows) {
+								EtapeValidation ev = new EtapeValidation();
+								ev.setNiveau(ew.getNiveau());
+								ev.setStatut("EN_ATTENTE");
+								ev.setDateDebut(new Date());
+								ev.setDemande(savedDemande);
+								ev.setEtapeWorkflow(ew);
+								
+								// Find validator by role
+								if (ew.getRoleValidateur() != null) {
+									List<User> validators = userRepository.findByRole(ew.getRoleValidateur(), false);
+									if (validators != null && !validators.isEmpty()) {
+										ev.setUser(validators.get(0)); // Assign first validator
+										
+										// Notify ALL validators with the matching role
+										for (User v : validators) {
+											Notification notif = new Notification();
+											notif.setCanal("IN_APP");
+											notif.setType("VALIDATION_REQUIRED");
+											notif.setMessage("Nouvelle demande à valider: " + savedDemande.getNumeroReference());
+											notif.setStatutEnvoi("NON_LU");
+											notif.setDateEnvoi(new Date());
+											notif.setUser(v);
+											notif.setDemande(savedDemande);
+											notif.setCreatedBy(request.getUser());
+											notif.setCreatedAt(Utilities.getCurrentDate());
+											notif.setIsDeleted(false);
+											notificationRepository.save(notif);
+										}
+									}
 								}
+								ev.setCreatedBy(request.getUser());
+								ev.setCreatedAt(Utilities.getCurrentDate());
+								ev.setIsDeleted(false);
+								etapeValidationRepository.save(ev);
 							}
-							ev.setCreatedBy(request.getUser());
-							ev.setCreatedAt(Utilities.getCurrentDate());
-							ev.setIsDeleted(false);
-							etapeValidationRepository.save(ev);
 						}
 					}
 				}
 
 				// Create HistoriqueAction
 				HistoriqueAction ha = new HistoriqueAction();
-				ha.setAction("SOUMIS");
+				ha.setAction("SOUMISE");
 				ha.setDateAction(new Date());
 				ha.setCommentaire("Demande soumise pour validation");
 				ha.setDemande(savedDemande);
@@ -1004,7 +1009,7 @@ public class DemandeBusiness implements IBasicBusiness<Request<DemandeDto>, Resp
 				ja.setEntiteId(savedDemande.getId());
 				ja.setAction("SUBMIT");
 				ja.setDateAction(new Date());
-				ja.setNouvelleValeur("Statut: SOUMIS, Reference: " + savedDemande.getNumeroReference());
+				ja.setNouvelleValeur("Statut: SOUMISE, Reference: " + savedDemande.getNumeroReference());
 				ja.setDemande(savedDemande);
 				if (savedDemande.getUser() != null) {
 					ja.setUser(savedDemande.getUser());

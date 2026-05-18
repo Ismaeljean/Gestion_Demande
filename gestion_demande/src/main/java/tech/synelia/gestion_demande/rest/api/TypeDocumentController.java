@@ -11,11 +11,10 @@ package tech.synelia.gestion_demande.rest.api;
 
 import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,8 +24,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionSystemException;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 import tech.synelia.gestion_demande.utils.*;
 import tech.synelia.gestion_demande.utils.dto.*;
@@ -35,7 +43,9 @@ import tech.synelia.gestion_demande.utils.contract.Request;
 import tech.synelia.gestion_demande.utils.contract.Response;
 import tech.synelia.gestion_demande.utils.enums.FunctionalityEnum;
 import tech.synelia.gestion_demande.business.*;
+import tech.synelia.gestion_demande.dao.entity.*;
 import tech.synelia.gestion_demande.rest.fact.ControllerFactory;
+import tech.synelia.gestion_demande.dao.repository.TypeDocumentRepository;
 
 /**
 Controller for table "type_document"
@@ -61,6 +71,12 @@ public class TypeDocumentController {
     private ControllerFactory<TypeDocumentDto> controllerFactory;
 	@Autowired
 	private TypeDocumentBusiness typeDocumentBusiness;
+
+	@Autowired
+	private ParamsUtils paramsUtils;
+
+	@Autowired
+	private TypeDocumentRepository typeDocumentRepository;
 
 	@RequestMapping(value="/create",method=RequestMethod.POST,consumes = {"application/json"},produces={"application/json"})
     public ResponseEntity<Response<TypeDocumentDto>> create(@RequestBody Request<TypeDocumentDto> request) throws Exception {
@@ -98,7 +114,49 @@ public class TypeDocumentController {
         return response;
     }
 
-    @RequestMapping(value = "/custom", method = RequestMethod.POST, consumes = {
+	@PostMapping("/upload-template/{id}")
+	public ResponseEntity<Map<String, Object>> uploadTemplate(
+			@PathVariable Integer id,
+			@RequestParam("file") MultipartFile file) {
+		log.info("start method /typeDocument/upload-template/" + id);
+		Map<String, Object> response = new HashMap<>();
+		try {
+			TypeDocument typeDocument = typeDocumentRepository.findOne(id, false);
+			if (typeDocument == null) {
+				response.put("hasError", true);
+				response.put("message", "Type de document non trouvé");
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+			}
+
+			String templateDir = paramsUtils.getTemplateDirectory();
+			Path templatePath = Paths.get(templateDir);
+			if (!templatePath.isAbsolute()) {
+				templatePath = Paths.get(System.getProperty("user.dir"), templateDir);
+			}
+			Files.createDirectories(templatePath);
+
+			String originalFilename = file.getOriginalFilename();
+			String safeName = UUID.randomUUID().toString() + "_" + (originalFilename != null ? originalFilename : "template.docx");
+			Path targetPath = templatePath.resolve(safeName);
+			Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+			typeDocument.setModelePdf(targetPath.toAbsolutePath().toString());
+			typeDocumentRepository.save(typeDocument);
+
+			response.put("hasError", false);
+			response.put("message", "Template uploadé avec succès");
+			response.put("filePath", targetPath.toAbsolutePath().toString());
+			log.info("end method /typeDocument/upload-template/" + id + " - saved to " + targetPath.toAbsolutePath());
+			return ResponseEntity.ok(response);
+		} catch (IOException e) {
+			slf4jLogger.error("Erreur upload template: " + e.getMessage());
+			response.put("hasError", true);
+			response.put("message", "Erreur lors de l'upload: " + e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
+	}
+
+	@RequestMapping(value = "/custom", method = RequestMethod.POST, consumes = {
 	   "application/json" }, produces = { "application/json" })
 	 public Response<TypeDocumentDto> custom(@RequestBody Request<TypeDocumentDto> request) throws Exception{
 	  log.info("TypeDocumentDto method /$/custom");

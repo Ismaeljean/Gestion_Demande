@@ -16,6 +16,7 @@ export interface User {
 	nom: string;
 	prenom: string;
 	email: string;
+	telephone?: string;
 	role: UserRole;
 	service: string;
 	grade?: string;
@@ -29,6 +30,7 @@ export function mapUserDtoToUser(dto: any): User {
 		nom: dto.lastName,  // Backend: lastName -> Frontend: nom
 		prenom: dto.firstName,  // Backend: firstName -> Frontend: prenom
 		email: dto.email,
+		telephone: dto.telephone,
 		role: dto.role as UserRole,  // Assume string match enum
 		service: dto.service,
 		grade: dto.grade

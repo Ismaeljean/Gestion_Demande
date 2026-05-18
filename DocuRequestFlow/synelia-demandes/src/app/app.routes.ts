@@ -60,6 +60,12 @@ export const routes: Routes = [
 		loadComponent: () => import('./components/admin-type-documents/admin-type-documents.component').then(m => m.AdminTypeDocumentsComponent),
 		canActivate: [AuthGuard]
 	},
+	// route pour la page admin - gestion des comptes utilisateurs
+	{
+		path: 'admin-users',
+		loadComponent: () => import('./components/admin-users/admin-users.component').then(m => m.AdminUsersComponent),
+		canActivate: [AuthGuard]
+	},
 	// route pour la page d'erreur
 	{
 		path: '**',

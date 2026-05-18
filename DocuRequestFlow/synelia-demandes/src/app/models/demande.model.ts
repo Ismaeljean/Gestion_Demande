@@ -40,6 +40,7 @@ export enum StatutDemande {
 export interface ValeurChamp {
     id?: number;
     champFormulaireId: number;
+    champFormulaireNom?: string;
     valeur: string;
     createdBy?: number;
     createdAt?: string;
@@ -133,12 +134,20 @@ export interface EtapeValidation {
     statut: string;
     dateDebut: string;
     dateFin?: string;
+    commentaire?: string;
+    demandeId?: number;
     userId: number;
     createdBy?: number;
     createdAt?: string;
     updatedBy?: number;
     updatedAt?: string;
     isDeleted?: boolean;
+    userNom?: string;
+    userPrenom?: string;
+    etapeWorkflowNom?: string;
+    demandeNumeroReference?: string;
+    demandeurNom?: string;
+    demandeurPrenom?: string;
 }
 
 // Demande
@@ -155,6 +164,9 @@ export interface Demande {
     commentaireDemandeur?: string;
     userId: number;
     typeDocumentId: number;
+    typeDocumentLibelle?: string;
+    userNom?: string;
+    userPrenom?: string;
     valeursChamps?: ValeurChamp[];
     piecesJointes?: PieceJointe[];
     pieceJointePieceRequises?: PieceJointePieceRequise[];
@@ -175,6 +187,9 @@ export interface DemandeDto {
     numeroReference?: string;
     userId: number;
     typeDocumentId: number;
+    typeDocumentLibelle?: string;
+    userNom?: string;
+    userPrenom?: string;
     statut?: StatutDemande;
     commentaireDemandeur?: string;
     valeursChamps?: ValeurChamp[];

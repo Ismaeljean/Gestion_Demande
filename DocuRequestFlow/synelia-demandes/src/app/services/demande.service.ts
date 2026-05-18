@@ -100,28 +100,39 @@ export class DemandeService {
 							throw new Error(response.status.message);
 						}
 						const demande = response.items?.[0];
-						console.log('Réponse brute de /demande/getByCriteria:', response);
-						console.log('Demande extraite:', demande);
 
-						if (demande && demande.piecesJointes) {
-							// Log pour inspecter la structure réelle d'une pièce jointe (première élément)
-							if (demande.piecesJointes.length > 0) {
-								console.log('Structure d\'une PieceJointe brute:', demande.piecesJointes[0]);
-								console.log('Toutes les clés disponibles:', Object.keys(demande.piecesJointes[0]));
+						if (demande) {
+							demande.createdAt = this.convertToIso(demande.createdAt) ?? demande.createdAt;
+							demande.updatedAt = this.convertToIso(demande.updatedAt) ?? demande.updatedAt;
+							demande.dateSoumission = this.convertToIso(demande.dateSoumission) ?? demande.dateSoumission;
+							demande.dateApprouve = this.convertToIso(demande.dateApprouve) ?? demande.dateApprouve;
+							demande.dateRejet = this.convertToIso(demande.dateRejet) ?? demande.dateRejet;
+							demande.dateBrouillon = this.convertToIso(demande.dateBrouillon) ?? demande.dateBrouillon;
+							demande.dateEnCours = this.convertToIso(demande.dateEnCours) ?? demande.dateEnCours;
+
+							if (demande.etapeValidations) {
+								demande.etapeValidations = demande.etapeValidations.map(ev => ({
+									...ev,
+									dateDebut: this.convertToIso(ev.dateDebut) ?? ev.dateDebut,
+									dateFin: this.convertToIso(ev.dateFin) ?? ev.dateFin
+								}));
+							}
+							if (demande.historiqueAction) {
+								demande.historiqueAction = demande.historiqueAction.map(ha => ({
+									...ha,
+									dateAction: this.convertToIso(ha.dateAction) ?? ha.dateAction
+								}));
 							}
 
-							// Transformation simplifiée : gardez seulement les propriétés officielles
-							// Si le backend a des noms différents, ajustez ici après les logs
-							demande.piecesJointes = demande.piecesJointes.map((pj: any) => ({
-								id: pj.id || pj.pieceJointeId, // Fallback possible si backend utilise un autre nom pour l'ID
-								nomFichier: pj.nomFichier || pj.fileName || pj.filename, // Fallbacks potentiels (ajustez après logs)
-								tailleOctets: pj.tailleOctets || pj.size || pj.fileSize,
-								pieceRequiseId: pj.pieceRequiseId || pj.pieceRequise_id || pj.requiredPieceId,
-								// Ajoutez d'autres propriétés si nécessaire (ex: cheminFichier, dateUpload, etc.)
-							})).filter(pj => pj.id && pj.nomFichier); // Filtre pour éviter les objets invalides
-							console.log('Pièces jointes transformées:', demande.piecesJointes);
-						} else {
-							console.log('Aucune pièce jointe trouvée dans la réponse');
+							if (demande.piecesJointes) {
+								demande.piecesJointes = demande.piecesJointes.map((pj: any) => ({
+									id: pj.id || pj.pieceJointeId,
+									nomFichier: pj.nomFichier || pj.fileName || pj.filename,
+									cheminFichier: pj.cheminFichier,
+									tailleOctets: pj.tailleOctets || pj.size || pj.fileSize,
+									pieceRequiseId: pj.pieceRequiseId || pj.pieceRequise_id || pj.requiredPieceId,
+								})).filter(pj => pj.id && pj.nomFichier);
+							}
 						}
 						return demande;
 					}),
@@ -129,6 +140,25 @@ export class DemandeService {
 				);
 			})
 		);
+	}
+
+	private convertToIso(dateStr?: string): string | undefined {
+		if (!dateStr) return undefined;
+		if (dateStr.match(/^\d{4}-\d{2}-\d{2}/)) return dateStr;
+		const [datePart, timePart] = dateStr.split(' ');
+		const parts = datePart.split('/');
+		if (parts.length === 3) {
+			const [day, month, year] = parts;
+			const iso = `${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
+			return timePart ? `${iso}T${timePart}` : iso;
+		}
+		const partsDash = dateStr.split('-');
+		if (partsDash.length === 3 && partsDash[0].length <= 2) {
+			const [day, month, year] = partsDash;
+			const iso = `${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
+			return iso;
+		}
+		return dateStr;
 	}
 
 	// Cette méthode est utilisée pour créer une nouvelle demande.

@@ -39,16 +39,19 @@ public interface EtapeValidationTransformer {
 	@FullTransformerQualifier
 	@Named("toFullDto")
 	@Mappings({
-		@Mapping(source="entity.dateDebut", dateFormat="dd/MM/yyyy", target="dateDebut"),
-		@Mapping(source="entity.dateFin", dateFormat="dd/MM/yyyy", target="dateFin"),
-		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy", target="updatedAt"),
-		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy", target="createdAt"),
+		@Mapping(source="entity.dateDebut", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateDebut"),
+		@Mapping(source="entity.dateFin", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateFin"),
+		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="updatedAt"),
+		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="createdAt"),
 		@Mapping(source="entity.demande.id", target="demandeId"),
 		@Mapping(source="entity.user.id", target="userId"),
 		@Mapping(source="entity.user.nom", target="userNom"),
 		@Mapping(source="entity.user.prenom", target="userPrenom"),
 		@Mapping(source="entity.etapeWorkflow.id", target="etapeWorkflowId"),
 		@Mapping(source="entity.etapeWorkflow.nom", target="etapeWorkflowNom"),
+		@Mapping(source="entity.demande.numeroReference", target="demandeNumeroReference"),
+		@Mapping(source="entity.demande.user.nom", target="demandeurNom"),
+		@Mapping(source="entity.demande.user.prenom", target="demandeurPrenom"),
 	})
 	EtapeValidationDto toDto(EtapeValidation entity) throws ParseException;
 
@@ -81,14 +84,14 @@ public interface EtapeValidationTransformer {
 		@Mapping(source="dto.id", target="id"),
 		@Mapping(source="dto.niveau", target="niveau"),
 		@Mapping(source="dto.statut", target="statut"),
-		@Mapping(source="dto.dateDebut", dateFormat="dd/MM/yyyy",target="dateDebut"),
-		@Mapping(source="dto.dateFin", dateFormat="dd/MM/yyyy",target="dateFin"),
+		@Mapping(source="dto.dateDebut", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateDebut"),
+		@Mapping(source="dto.dateFin", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateFin"),
 		@Mapping(source="dto.commentaire", target="commentaire"),
 		@Mapping(source="dto.createdBy", target="createdBy"),
 		@Mapping(source="dto.updatedBy", target="updatedBy"),
 		@Mapping(source="dto.deletedBy", target="deletedBy"),
-		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy",target="updatedAt"),
-		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy",target="createdAt"),
+		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="updatedAt"),
+		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="createdAt"),
 		@Mapping(source="dto.isDeleted", target="isDeleted"),
 		@Mapping(source="demande", target="demande"),
 		@Mapping(source="user", target="user"),

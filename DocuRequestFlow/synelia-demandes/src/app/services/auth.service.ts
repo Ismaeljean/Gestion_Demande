@@ -90,6 +90,30 @@ export class AuthService {
         return this.getCurrentUser().pipe(map(user => user?.role === role));
     }
 
+    // refreshCurrentUser
+    // Cette méthode est utilisée pour recharger l'utilisateur depuis le backend.
+    refreshCurrentUser(userId: number): void {
+        this.http.get<any>(`${environment.apiUrl}/user/get/${userId}`).pipe(
+            map(response => {
+                if (response.hasError || !response.items || response.items.length === 0) {
+                    return null;
+                }
+                return mapUserDtoToUser(response.items[0]);
+            }),
+            tap(user => {
+                if (user) {
+                    this.currentUser$.next(user);
+                    this.isAuthenticated$.next(true);
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                }
+            }),
+            catchError(err => {
+                console.error('Erreur refreshCurrentUser:', err);
+                return throwError(() => err);
+            })
+        ).subscribe();
+    }
+
     // canValidate
     // Cette méthode est utilisée pour vérifier si l'utilisateur peut valider.
     canValidate(): Observable<boolean> {

@@ -47,7 +47,7 @@ public interface DemandeRepository extends JpaRepository<Demande, Integer>, _Dem
 	 * @param prefix
 	 * @return List of Demande
 	 */
-	@Query("select e from Demande e where e.numeroReference like :prefix")
+	@Query("select e from Demande e where e.numeroReference like concat(:prefix, '%') and e.isDeleted = false")
 	List<Demande> findByNumeroReferenceStartingWith(@Param("prefix") String prefix);
 
 	/**

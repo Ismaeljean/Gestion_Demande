@@ -52,7 +52,14 @@ import { User } from './models';
                            routerLinkActive="active"
                            *ngIf="(currentUser$ | async)?.role === 'ADMIN'">
                             <mat-icon>settings</mat-icon>
-                            <span>Admin</span>
+                            <span>Types documents</span>
+                        </a>
+                        <a mat-list-item 
+                           routerLink="/admin-users" 
+                           routerLinkActive="active"
+                           *ngIf="(currentUser$ | async)?.role === 'ADMIN'">
+                            <mat-icon>people</mat-icon>
+                            <span>Utilisateurs</span>
                         </a>
                     </mat-nav-list>
                 </mat-sidenav>

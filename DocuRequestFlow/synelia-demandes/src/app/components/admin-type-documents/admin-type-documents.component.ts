@@ -159,10 +159,17 @@ export class ChampFormulaireModalComponent {
                 <mat-form-field appearance="outline" class="full-width">
                     <mat-label>Rôle du validateur</mat-label>
                     <mat-select formControlName="roleValidateur">
-                        <mat-option value="VALIDATEUR">Validateur</mat-option>
                         <mat-option value="ADMIN">Administrateur</mat-option>
+                        <mat-option value="VALIDATEUR">Validateur</mat-option>
                         <mat-option value="CHEF_SERVICE">Chef de service</mat-option>
+                        <mat-option value="SUPERVISEUR">Superviseur</mat-option>
+                        <mat-option value="GESTIONNAIRE">Gestionnaire</mat-option>
+                        <mat-option value="AUTRE">Autre...</mat-option>
                     </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-width" *ngIf="form.get('roleValidateur')?.value === 'AUTRE'">
+                    <mat-label>Rôle personnalisé</mat-label>
+                    <input matInput formControlName="roleValidateurCustom" placeholder="Saisissez le rôle">
                 </mat-form-field>
             </form>
         </mat-dialog-content>
@@ -187,18 +194,27 @@ export class EtapeWorkflowModalComponent {
         public dialogRef: MatDialogRef<EtapeWorkflowModalComponent>,
         @Inject(MAT_DIALOG_DATA) public data: { etape?: EtapeWorkflow; typeDocumentId: number }
     ) {
+        const initialRole = data.etape?.roleValidateur || 'VALIDATEUR';
+        const predefinedRoles = ['ADMIN', 'VALIDATEUR', 'DEMANDEUR', 'CHEF_SERVICE', 'SUPERVISEUR', 'GESTIONNAIRE'];
+        const isCustomRole = !predefinedRoles.includes(initialRole);
         this.form = this.fb.group({
             id: [data.etape?.id || null],
             nom: [data.etape?.nom || '', Validators.required],
             niveau: [data.etape?.niveau || 1, Validators.required],
             delaiMaxJours: [data.etape?.delaiMaxJours || 5],
-            roleValidateur: [data.etape?.roleValidateur || 'VALIDATEUR'],
+            roleValidateur: [isCustomRole ? 'AUTRE' : initialRole],
+            roleValidateurCustom: [isCustomRole ? initialRole : ''],
             typeDocumentId: [data.typeDocumentId]
         });
     }
 
     save() {
-        this.dialogRef.close(this.form.value);
+        const value = { ...this.form.value };
+        if (value.roleValidateur === 'AUTRE') {
+            value.roleValidateur = value.roleValidateurCustom?.trim() || 'AUTRE';
+        }
+        delete value.roleValidateurCustom;
+        this.dialogRef.close(value);
     }
 
     cancel() {
@@ -356,7 +372,7 @@ export class PieceRequiseModalComponent {
                         <h1>{{selectedType.libelle}}</h1>
                         <p>{{selectedType.description}}</p>
                     </div>
-                    <button mat-raised-button color="warn" (click)="deleteType()">
+                    <button mat-raised-button color="warn" (click)="deleteType()" *ngIf="selectedType?.id != null && selectedType.id > 0">
                         <mat-icon>delete</mat-icon>
                         Supprimer
                     </button>
@@ -395,6 +411,27 @@ export class PieceRequiseModalComponent {
                                     <mat-icon>save</mat-icon>
                                     Enregistrer
                                 </button>
+
+                                <hr class="section-divider">
+
+                                <h3>Modèle de document PDF</h3>
+                                <p class="template-hint" *ngIf="editForm.get('modelePdf')?.value">
+                                    Fichier actuel : {{editForm.get('modelePdf')?.value | slice:editForm.get('modelePdf')?.value?.lastIndexOf('/') + 1}}
+                                </p>
+                                <div class="template-upload">
+                                    <input type="file" #fileInput
+                                           accept=".docx"
+                                           (change)="onTemplateSelected($event)"
+                                           style="display: none">
+                                    <button mat-stroked-button color="primary" type="button" (click)="fileInput.click()">
+                                        <mat-icon>upload_file</mat-icon>
+                                        {{editForm.get('modelePdf')?.value ? 'Remplacer le modèle' : 'Uploader un modèle .docx'}}
+                                    </button>
+                                    <span class="upload-status" *ngIf="uploadingTemplate">
+                                        <mat-icon class="spin">sync</mat-icon>
+                                        Upload en cours...
+                                    </span>
+                                </div>
                             </form>
                         </div>
                     </mat-tab>
@@ -503,6 +540,12 @@ export class PieceRequiseModalComponent {
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .section-header h3 { margin: 0; }
         .empty-list { color: #999; font-style: italic; padding: 16px; }
+        .section-divider { margin: 24px 0; border: none; border-top: 1px solid #e0e0e0; }
+        .template-hint { color: #666; font-size: 0.85rem; margin: 8px 0; }
+        .template-upload { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+        .upload-status { display: flex; align-items: center; gap: 6px; color: #7c3aed; font-size: 0.9rem; }
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     `]
 })
 export class AdminTypeDocumentsComponent implements OnInit {
@@ -513,6 +556,8 @@ export class AdminTypeDocumentsComponent implements OnInit {
     private apiUrl = environment.apiUrl;
 
     private currentUserId = '1';
+
+    uploadingTemplate = false;
 
     constructor(
         private http: HttpClient,
@@ -527,7 +572,8 @@ export class AdminTypeDocumentsComponent implements OnInit {
             libelle: ['', Validators.required],
             description: [''],
             categorie: [''],
-            service: ['']
+            service: [''],
+            modelePdf: ['']
         });
     }
 
@@ -617,7 +663,8 @@ export class AdminTypeDocumentsComponent implements OnInit {
             libelle: type.libelle,
             description: type.description,
             categorie: type.categorie,
-            service: type.service
+            service: type.service,
+            modelePdf: type.modelePdf || ''
         });
     }
 
@@ -628,11 +675,48 @@ export class AdminTypeDocumentsComponent implements OnInit {
             description: '',
             categorie: '',
             service: '',
+            modelePdf: '',
             champsFormulaire: [],
             etapesWorkflow: [],
             piecesRequises: []
         } as TypeDocument;
-        this.editForm.reset({ id: null, libelle: '', description: '', categorie: '', service: '' });
+        this.editForm.reset({ id: null, libelle: '', description: '', categorie: '', service: '', modelePdf: '' });
+    }
+
+    onTemplateSelected(event: Event) {
+        const input = event.target as HTMLInputElement;
+        if (!input.files || input.files.length === 0 || !this.selectedType?.id) return;
+
+        const file = input.files[0];
+        if (!file.name.toLowerCase().endsWith('.docx')) {
+            this.snackBar.open('Seuls les fichiers .docx sont acceptés', 'Fermer', { duration: 3000 });
+            return;
+        }
+
+        this.uploadingTemplate = true;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        this.http.post(`${this.apiUrl}/typeDocument/upload-template/${this.selectedType.id}`, formData)
+            .subscribe({
+                next: (response: any) => {
+                    this.uploadingTemplate = false;
+                    if (!response.hasError) {
+                        this.snackBar.open('Modèle uploadé avec succès!', 'Fermer', { duration: 3000 });
+                        if (this.selectedType) {
+                            this.selectedType.modelePdf = response.filePath;
+                            this.editForm.patchValue({ modelePdf: response.filePath });
+                        }
+                    } else {
+                        this.snackBar.open('Erreur: ' + (response.message || 'Erreur'), 'Fermer', { duration: 5000 });
+                    }
+                },
+                error: (err) => {
+                    this.uploadingTemplate = false;
+                    this.snackBar.open('Erreur serveur lors de l\'upload', 'Fermer', { duration: 3000 });
+                    console.error('Upload error:', err);
+                }
+            });
     }
 
     saveType() {

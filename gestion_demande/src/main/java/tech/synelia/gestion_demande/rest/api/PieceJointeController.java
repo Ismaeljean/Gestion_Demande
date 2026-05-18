@@ -11,12 +11,12 @@ package tech.synelia.gestion_demande.rest.api;
 
 import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
+import org.springframework.core.io.InputStreamResource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -25,6 +25,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.transaction.TransactionSystemException;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.net.URI;
 import java.util.Locale;
 
@@ -36,6 +38,8 @@ import tech.synelia.gestion_demande.utils.contract.Response;
 import tech.synelia.gestion_demande.utils.enums.FunctionalityEnum;
 import tech.synelia.gestion_demande.business.*;
 import tech.synelia.gestion_demande.rest.fact.ControllerFactory;
+import tech.synelia.gestion_demande.dao.entity.PieceJointe;
+import tech.synelia.gestion_demande.dao.repository.PieceJointeRepository;
 
 /**
 Controller for table "piece_jointe"
@@ -61,6 +65,27 @@ public class PieceJointeController {
     private ControllerFactory<PieceJointeDto> controllerFactory;
 	@Autowired
 	private PieceJointeBusiness pieceJointeBusiness;
+	@Autowired
+	private PieceJointeRepository pieceJointeRepository;
+
+	@GetMapping("/download/{id}")
+	public ResponseEntity<InputStreamResource> download(@PathVariable Integer id) throws Exception {
+		log.info("start method /pieceJointe/download");
+		PieceJointe pj = pieceJointeRepository.findById(id).orElse(null);
+		if (pj == null) {
+			return ResponseEntity.notFound().build();
+		}
+		File file = new File(pj.getCheminFichier());
+		if (!file.exists()) {
+			slf4jLogger.warn("Fichier introuvable: {}", pj.getCheminFichier());
+			return ResponseEntity.notFound().build();
+		}
+		log.info("end method /pieceJointe/download");
+		return ResponseEntity.ok()
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + pj.getNomFichier() + "\"")
+				.body(new InputStreamResource(new FileInputStream(file)));
+	}
 
 	@RequestMapping(value="/create",method=RequestMethod.POST,consumes = {"application/json"},produces={"application/json"})
     public ResponseEntity<Response<PieceJointeDto>> create(@RequestBody Request<PieceJointeDto> request) throws Exception {

@@ -37,13 +37,13 @@ public interface DemandeTransformer {
 	@FullTransformerQualifier
 	@Named("toFullDto")
 	@Mappings({
-		@Mapping(source="entity.dateBrouillon", dateFormat="dd/MM/yyyy", target="dateBrouillon"),
-		@Mapping(source="entity.dateEnCours", dateFormat="dd/MM/yyyy", target="dateEnCours"),
-		@Mapping(source="entity.dateSoumission", dateFormat="dd/MM/yyyy", target="dateSoumission"),
-		@Mapping(source="entity.dateApprouve", dateFormat="dd/MM/yyyy", target="dateApprouve"),
-		@Mapping(source="entity.dateRejet", dateFormat="dd/MM/yyyy", target="dateRejet"),
-		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy", target="updatedAt"),
-		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy", target="createdAt"),
+		@Mapping(source="entity.dateBrouillon", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateBrouillon"),
+		@Mapping(source="entity.dateEnCours", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateEnCours"),
+		@Mapping(source="entity.dateSoumission", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateSoumission"),
+		@Mapping(source="entity.dateApprouve", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateApprouve"),
+		@Mapping(source="entity.dateRejet", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateRejet"),
+		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="updatedAt"),
+		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="createdAt"),
 		@Mapping(source="entity.typeDocument.id", target="typeDocumentId"),
 		@Mapping(source="entity.typeDocument.libelle", target="typeDocumentLibelle"),
 		@Mapping(source="entity.user.id", target="userId"),
@@ -64,7 +64,7 @@ public interface DemandeTransformer {
 		dto.setStatut(entity.getStatut());
 		dto.setNumeroReference(entity.getNumeroReference());
 		dto.setCommentaireDemandeur(entity.getCommentaireDemandeur());
-		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 		if (entity.getDateBrouillon() != null) {
 			dto.setDateBrouillon(sdf.format(entity.getDateBrouillon()));
 		}
@@ -104,16 +104,16 @@ public interface DemandeTransformer {
 		@Mapping(source="dto.statut", target="statut"),
 		@Mapping(source="dto.numeroReference", target="numeroReference"),
 		@Mapping(source="dto.commentaireDemandeur", target="commentaireDemandeur"),
-		@Mapping(source="dto.dateBrouillon", dateFormat="dd/MM/yyyy",target="dateBrouillon"),
-		@Mapping(source="dto.dateEnCours", dateFormat="dd/MM/yyyy",target="dateEnCours"),
-		@Mapping(source="dto.dateSoumission", dateFormat="dd/MM/yyyy",target="dateSoumission"),
-		@Mapping(source="dto.dateApprouve", dateFormat="dd/MM/yyyy",target="dateApprouve"),
-		@Mapping(source="dto.dateRejet", dateFormat="dd/MM/yyyy",target="dateRejet"),
+		@Mapping(source="dto.dateBrouillon", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateBrouillon"),
+		@Mapping(source="dto.dateEnCours", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateEnCours"),
+		@Mapping(source="dto.dateSoumission", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateSoumission"),
+		@Mapping(source="dto.dateApprouve", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateApprouve"),
+		@Mapping(source="dto.dateRejet", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateRejet"),
 		@Mapping(source="dto.createdBy", target="createdBy"),
 		@Mapping(source="dto.updatedBy", target="updatedBy"),
 		@Mapping(source="dto.deletedBy", target="deletedBy"),
-		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy",target="updatedAt"),
-		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy",target="createdAt"),
+		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="updatedAt"),
+		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="createdAt"),
 		@Mapping(source="dto.isDeleted", target="isDeleted"),
 		@Mapping(source="typeDocument", target="typeDocument"),
 		@Mapping(source="user", target="user"),

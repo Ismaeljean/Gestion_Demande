@@ -53,6 +53,9 @@ public class EtapeValidationDto extends _EtapeValidationDto implements Cloneable
 	private String userNom;
 	private String userPrenom;
 	private String etapeWorkflowNom;
+	private String demandeNumeroReference;
+	private String demandeurNom;
+	private String demandeurPrenom;
 
 	// Search param
 	private SearchParam<Integer>  idParam               ;                     

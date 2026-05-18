@@ -4,6 +4,8 @@ import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,8 +17,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.util.UUID;
 
 import tech.synelia.gestion_demande.utils.*;
 import tech.synelia.gestion_demande.utils.dto.*;
@@ -37,12 +46,39 @@ public class DemandeController {
 	 @Autowired
 	 private ExceptionUtils exceptionUtils;
 
-	 private Logger slf4jLogger = LoggerFactory.getLogger(getClass());
+	private Logger slf4jLogger = LoggerFactory.getLogger(getClass());
 
+	@Autowired
+	private DocumentPdfService documentPdfService;
 	@Autowired
     private ControllerFactory<DemandeDto> controllerFactory;
 	@Autowired
 	private DemandeBusiness demandeBusiness;
+	@Autowired
+	private ParamsUtils paramsUtils;
+
+	private void saveUploadedFiles(Request<DemandeDto> request, MultipartFile[] files) throws IOException {
+		if (files == null || files.length == 0) return;
+		if (request.getDatas() == null || request.getDatas().isEmpty()) return;
+		String uploadDir = paramsUtils.getPathDossier() + paramsUtils.getOtherfileDirectory();
+		File dir = new File(uploadDir);
+		if (!dir.exists()) dir.mkdirs();
+		for (DemandeDto dto : request.getDatas()) {
+			if (dto.getPiecesJointes() == null) continue;
+			for (PieceJointeDto pj : dto.getPiecesJointes()) {
+				if (pj.getId() != null && pj.getId() > 0) continue;
+				for (MultipartFile file : files) {
+					if (file.getOriginalFilename() != null && file.getOriginalFilename().equals(pj.getNomFichier())) {
+						String safeName = UUID.randomUUID().toString() + "_" + Utilities.normalizeFileName(pj.getNomFichier());
+						Path filePath = Paths.get(uploadDir, safeName);
+						Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+						pj.setCheminFichier(filePath.toAbsolutePath().toString());
+						break;
+					}
+				}
+			}
+		}
+	}
 
 	@RequestMapping(value="/create",method=RequestMethod.POST,consumes = {"multipart/form-data"},produces={"application/json"})
     public ResponseEntity<Response<DemandeDto>> create(
@@ -52,6 +88,7 @@ public class DemandeController {
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Request<DemandeDto> request = mapper.readValue(requestJson, new TypeReference<Request<DemandeDto>>() {});
+        saveUploadedFiles(request, files);
         Response<DemandeDto> response = demandeBusiness.submitDemande(request, new Locale("fr"));
         if (response.isHasError() || response.getItems() == null || response.getItems().isEmpty()) {
         	String code = (response.getStatus() != null ? response.getStatus().getCode().toString() : "N/A");
@@ -75,6 +112,7 @@ public class DemandeController {
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Request<DemandeDto> request = mapper.readValue(requestJson, new TypeReference<Request<DemandeDto>>() {});
+        saveUploadedFiles(request, files);
         Response<DemandeDto> response = demandeBusiness.saveBrouillon(request, new Locale("fr"));
         if (response.isHasError() || response.getItems() == null || response.getItems().isEmpty()) {
         	String code = (response.getStatus() != null ? response.getStatus().getCode().toString() : "N/A");
@@ -98,6 +136,7 @@ public class DemandeController {
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Request<DemandeDto> request = mapper.readValue(requestJson, new TypeReference<Request<DemandeDto>>() {});
+        saveUploadedFiles(request, files);
         Response<DemandeDto> response = demandeBusiness.submitDemande(request, new Locale("fr"));
         if (response.isHasError() || response.getItems() == null || response.getItems().isEmpty()) {
         	String code = (response.getStatus() != null ? response.getStatus().getCode().toString() : "N/A");
@@ -121,6 +160,7 @@ public class DemandeController {
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Request<DemandeDto> request = mapper.readValue(requestJson, new TypeReference<Request<DemandeDto>>() {});
+        saveUploadedFiles(request, files);
         Response<DemandeDto> response = demandeBusiness.updateBrouillon(request, new Locale("fr"));
         if (response.isHasError() || response.getItems() == null || response.getItems().isEmpty()) {
         	String code = (response.getStatus() != null ? response.getStatus().getCode().toString() : "N/A");
@@ -156,7 +196,7 @@ public class DemandeController {
         return response;
     }
 
-    @RequestMapping(value = "/custom", method = RequestMethod.POST, consumes = {
+	 @RequestMapping(value = "/custom", method = RequestMethod.POST, consumes = {
 	   "application/json" }, produces = { "application/json" })
 	 public Response<DemandeDto> custom(@RequestBody Request<DemandeDto> request) throws Exception{
 	  log.info("DemandeDto method /$/custom");
@@ -185,4 +225,23 @@ public class DemandeController {
 	  slf4jLogger.info("end method /DemandeDto/custom");
 	  return response;
 	 }
+
+	@GetMapping("/{id}/download-document")
+	public ResponseEntity<byte[]> downloadDocument(@PathVariable Integer id) throws Exception {
+		log.info("start method /demande/" + id + "/download-document");
+		String languageID = (String) requestBasic.getAttribute("CURRENT_LANGUAGE_IDENTIFIER");
+		Locale locale = new Locale(languageID != null ? languageID : "fr", "");
+		try {
+			byte[] pdfBytes = documentPdfService.generatePdfDocument(id, locale);
+			HttpHeaders headers = new HttpHeaders();
+			headers.setContentType(MediaType.APPLICATION_PDF);
+			headers.setContentDispositionFormData("attachment", "demande-" + id + ".pdf");
+			headers.setContentLength(pdfBytes.length);
+			log.info("end method /demande/" + id + "/download-document - PDF generated (" + pdfBytes.length + " bytes)");
+			return ResponseEntity.ok().headers(headers).body(pdfBytes);
+		} catch (Exception e) {
+			slf4jLogger.error("Erreur lors du download-document: " + e.getMessage());
+			throw e;
+		}
+	}
 }

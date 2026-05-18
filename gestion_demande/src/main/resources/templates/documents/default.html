@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<title>Document</title>
+<style type="text/css">
+    @page {
+        size: A4;
+        margin: 2cm 2.5cm;
+    }
+    body {
+        font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 11pt;
+        line-height: 1.5;
+        color: #1a1a1a;
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #1a1a1a;
+    }
+    .header h1 {
+        font-size: 18pt;
+        margin: 0 0 5px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .header .subtitle {
+        font-size: 10pt;
+        color: #555;
+    }
+    .reference {
+        text-align: right;
+        font-size: 10pt;
+        color: #555;
+        margin-bottom: 25px;
+    }
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 25px;
+    }
+    .info-table td {
+        padding: 4px 8px;
+        vertical-align: top;
+    }
+    .info-table .label {
+        width: 180px;
+        font-weight: bold;
+        color: #333;
+    }
+    .info-table .value {
+        color: #1a1a1a;
+    }
+    .section-title {
+        font-size: 13pt;
+        font-weight: bold;
+        margin: 25px 0 15px 0;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #ccc;
+        text-transform: uppercase;
+        color: #333;
+    }
+    .fields-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    .fields-table td, .fields-table th {
+        border: 1px solid #ddd;
+        padding: 8px 10px;
+        text-align: left;
+    }
+    .fields-table th {
+        background-color: #f5f5f5;
+        font-weight: bold;
+        font-size: 10pt;
+        text-transform: uppercase;
+        color: #555;
+        width: 35%;
+    }
+    .fields-table td {
+        font-size: 11pt;
+    }
+    .footer {
+        margin-top: 40px;
+        padding-top: 15px;
+        border-top: 1px solid #ccc;
+        font-size: 9pt;
+        color: #777;
+        text-align: center;
+    }
+    .footer .generation-date {
+        margin-top: 5px;
+        font-style: italic;
+    }
+    .signature-section {
+        margin-top: 50px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .signature-box {
+        text-align: center;
+        width: 45%;
+    }
+    .signature-box .line {
+        border-top: 1px solid #333;
+        margin-top: 50px;
+        padding-top: 8px;
+        font-weight: bold;
+        font-size: 10pt;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1 th:text="${typeDocumentLibelle} ?: 'Document officiel'">Document officiel</h1>
+    <div class="subtitle">Document généré automatiquement</div>
+</div>
+
+<div class="reference">
+    Réf : <strong th:text="${numeroReference}">DEM-0000</strong><br/>
+    Date de validation : <strong th:text="${dateValidation}">jj/mm/aaaa</strong>
+</div>
+
+<table class="info-table">
+    <tr>
+        <td class="label">Demandeur</td>
+        <td class="value" th:text="${userPrenom} + ' ' + ${userNom}">Prénom Nom</td>
+    </tr>
+    <tr>
+        <td class="label">Email</td>
+        <td class="value" th:text="${userEmail}">email@exemple.com</td>
+    </tr>
+    <tr>
+        <td class="label">Date de soumission</td>
+        <td class="value" th:text="${dateSoumission}">jj/mm/aaaa</td>
+    </tr>
+    <tr>
+        <td class="label">Date de validation</td>
+        <td class="value" th:text="${dateValidation}">jj/mm/aaaa</td>
+    </tr>
+    <tr>
+        <td class="label">Type de document</td>
+        <td class="value" th:text="${typeDocumentLibelle}">Type</td>
+    </tr>
+</table>
+
+<div class="section-title" th:if="${#maps.size(champs) > 0}">Informations détaillées</div>
+
+<table class="fields-table" th:if="${#maps.size(champs) > 0}">
+    <thead>
+        <tr>
+            <th>Champ</th>
+            <th>Valeur</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="entry : ${champs}">
+            <td th:text="${entry.key}">Nom du champ</td>
+            <td th:text="${entry.value}">Valeur</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="footer">
+    <div>Document officiel généré par le système de gestion des demandes Synelia</div>
+    <div class="generation-date">Généré le <span th:text="${dateGeneration}">jj/mm/aaaa HH:mm</span></div>
+</div>
+
+</body>
+</html>

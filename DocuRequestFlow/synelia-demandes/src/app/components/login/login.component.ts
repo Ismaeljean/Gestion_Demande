@@ -1,50 +1,72 @@
-// src/app/components/login/login.component.ts
-// Composant Angular pour gérer la page de connexion des utilisateurs.
-
-import { Component } from '@angular/core'; // Import du décorateur Component pour définir un composant Angular.
-import { CommonModule } from '@angular/common'; // Import de CommonModule pour les directives communes comme *ngIf.
-import { FormsModule } from '@angular/forms'; // Import de FormsModule pour le support des formulaires template-driven avec ngModel.
-import { Router } from '@angular/router'; // Import de Router pour la navigation programmatique après login réussi.
-import { AuthService } from '../../services'; // Import du service AuthService pour gérer l'authentification.
-import { MatFormFieldModule } from '@angular/material/form-field'; // Import de modules Material pour les champs de formulaire.
-import { MatInputModule } from '@angular/material/input'; // Import pour les inputs Material.
-import { MatButtonModule } from '@angular/material/button'; // Import pour les boutons Material.
-import { MatCardModule } from '@angular/material/card'; // Import pour les cartes Material qui contiennent le formulaire.
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
-    selector: 'app-login', // Sélecteur HTML pour utiliser ce composant : <app-login></app-login>.
-    standalone: true, // Indique que ce composant est standalone, pas besoin de module parent.
+    selector: 'app-login',
+    standalone: true,
     imports: [
-        CommonModule, // Ajoute les directives communes.
-        FormsModule, // Active le binding bidirectionnel avec ngModel.
-        MatFormFieldModule, // Pour les champs de formulaire stylisés.
-        MatInputModule, // Pour les inputs.
-        MatButtonModule, // Pour les boutons.
-        MatCardModule // Pour la carte contenant le formulaire.
+        CommonModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatCardModule,
+        MatIconModule,
+        MatProgressSpinnerModule
     ],
     template: `
-        <div class="login-page"> <!-- Conteneur principal pour centrer le formulaire sur la page. -->
-            <mat-card class="login-card"> <!-- Carte Material pour encapsuler le formulaire de login. -->
-                <mat-card-header> <!-- En-tête de la carte. -->
-                    <mat-card-title>Connexion</mat-card-title> <!-- Titre de la carte. -->
+        <div class="login-page">
+            <div class="login-brand">
+                <mat-icon class="brand-icon">description</mat-icon>
+                <h1>Synelia</h1>
+                <p>Gestion des Demandes</p>
+            </div>
+            <mat-card class="login-card">
+                <div class="card-accent"></div>
+                <mat-card-header>
+                    <mat-card-title>Connexion</mat-card-title>
+                    <mat-card-subtitle>Accédez à votre espace</mat-card-subtitle>
                 </mat-card-header>
-                <mat-card-content> <!-- Contenu de la carte. -->
-                    <form (ngSubmit)="submit()" #f="ngForm" class="login-form"> <!-- Formulaire avec soumission sur ngSubmit, référence #f pour validation. -->
-                        <mat-form-field appearance="outline" class="form-field"> <!-- Champ pour l'email. -->
-                            <mat-label>Email</mat-label> <!-- Label du champ. -->
-                            <input matInput type="email" [(ngModel)]="email" name="email" required autocomplete="email" /> <!-- Input bindé à la variable email, requis. -->
+                <mat-card-content>
+                    <form (ngSubmit)="submit()" #f="ngForm" class="login-form">
+                        <mat-form-field appearance="outline" class="form-field">
+                            <mat-label>Email</mat-label>
+                            <mat-icon matPrefix>email</mat-icon>
+                            <input matInput type="email" [(ngModel)]="email" name="email" required autocomplete="email"
+                                placeholder="exemple@email.com" />
                         </mat-form-field>
 
-                        <mat-form-field appearance="outline" class="form-field"> <!-- Champ pour le mot de passe. -->
-                            <mat-label>Mot de passe</mat-label> <!-- Label du champ. -->
-                            <input matInput type="password" [(ngModel)]="password" name="password" required autocomplete="current-password" /> <!-- Input bindé à password, requis. -->
+                        <mat-form-field appearance="outline" class="form-field">
+                            <mat-label>Mot de passe</mat-label>
+                            <mat-icon matPrefix>lock</mat-icon>
+                            <input matInput [type]="showPassword ? 'text' : 'password'"
+                                [(ngModel)]="password" name="password" required autocomplete="current-password"
+                                placeholder="Votre mot de passe" />
+                            <button mat-icon-button matSuffix type="button" (click)="showPassword = !showPassword"
+                                [attr.aria-label]="showPassword ? 'Masquer' : 'Afficher'" tabindex="-1">
+                                <mat-icon>{{showPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                            </button>
                         </mat-form-field>
 
-                        <div class="error" *ngIf="error">{{ error }}</div> <!-- Affichage d'erreur si présente. -->
+                        <div class="error" *ngIf="error">
+                            <mat-icon>error</mat-icon>
+                            <span>{{ error }}</span>
+                        </div>
 
-                        <div class="action-buttons"> <!-- Conteneur pour les boutons d'action. -->
-                            <button mat-raised-button color="primary" type="submit" [disabled]="!f.form.valid"> <!-- Bouton de soumission, désactivé si formulaire invalide. -->
-                                Se connecter
+                        <div class="action-buttons">
+                            <button mat-raised-button color="primary" type="submit" [disabled]="!f.form.valid || loading">
+                                <mat-icon *ngIf="!loading">login</mat-icon>
+                                <mat-spinner *ngIf="loading" diameter="20" class="btn-spinner"></mat-spinner>
+                                <span>{{loading ? 'Connexion...' : 'Se connecter'}}</span>
                             </button>
                         </div>
                     </form>
@@ -53,82 +75,156 @@ import { MatCardModule } from '@angular/material/card'; // Import pour les carte
         </div>
     `,
     styles: [`
-        .login-page { /* Styles pour la page entière, centrage vertical et horizontal. */
-            height: 100vh;
+        .login-page {
+            min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            background-color: #f5f5f5;
+            background: #f8f9fc;
+            padding: 20px;
         }
 
-        .login-card { /* Styles pour la carte de login, largeur maximale. */
-            width: 100%;
-            max-width: 400px;
-            margin: 20px;
+        .login-brand {
+            text-align: center;
+            margin-bottom: 32px;
         }
 
-        mat-card-header { /* Marge sous l'en-tête. */
-            margin-bottom: 20px;
+        .brand-icon {
+            font-size: 52px;
+            width: 52px;
+            height: 52px;
+            color: #7c3aed;
+            margin-bottom: 8px;
         }
 
-        mat-card-title { /* Styles pour le titre. */
+        .login-brand h1 {
             margin: 0;
-            font-size: 24px;
-            color: rgba(0, 0, 0, 0.87);
+            font-size: 30px;
+            font-weight: 700;
+            color: #1e1b4b;
+            letter-spacing: 1px;
         }
 
-        .login-form { /* Styles pour le formulaire, flex column avec espacement. */
+        .login-brand p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #7c3aed;
+            font-weight: 500;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(124, 58, 237, 0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-accent {
+            height: 4px;
+            background: linear-gradient(90deg, #7c3aed, #a78bfa);
+        }
+
+        mat-card-header {
+            padding-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        mat-card-title {
+            margin: 0;
+            font-size: 20px;
+            color: #1e1b4b;
+            font-weight: 600;
+        }
+
+        mat-card-subtitle {
+            margin-top: 4px;
+            color: #94a3b8;
+        }
+
+        .login-form {
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
-        .form-field { /* Champs prennent toute la largeur. */
+        .form-field {
             width: 100%;
         }
 
-        .error { /* Styles pour les messages d'erreur, couleur rouge. */
-            color: #d32f2f;
+        .error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #dc2626;
             font-size: 14px;
-            margin-bottom: 8px;
+            padding: 10px 12px;
+            background: #fef2f2;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            border: 1px solid #fecaca;
         }
 
-        .action-buttons { /* Alignement des boutons à droite. */
+        .error mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .action-buttons {
             display: flex;
-            justify-content: flex-end;
+            justify-content: stretch;
             margin-top: 8px;
         }
 
-        @media (max-width: 599px) { /* Responsive pour petits écrans. */
+        .action-buttons button {
+            width: 100%;
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 8px;
+        }
+
+        .btn-spinner {
+            display: inline-block;
+        }
+
+        @media (max-width: 599px) {
             .login-card {
-                margin: 16px;
+                max-width: 100%;
             }
         }
-        `
-    ]
+    `]
 })
 export class LoginComponent {
-    email = ''; // Variable pour stocker l'email saisi par l'utilisateur.
-    password = ''; // Variable pour stocker le mot de passe saisi.
-    error = ''; // Variable pour afficher les messages d'erreur.
+    email = '';
+    password = '';
+    error = '';
+    loading = false;
+    showPassword = false;
 
-    constructor(private authService: AuthService, private router: Router) { } // Injection du service d'auth et du router.
+    constructor(private authService: AuthService, private router: Router) { }
 
     submit() {
         this.error = '';
         if (!this.email || !this.password) {
-            this.error = 'Email et mot de passe requis.';
+            this.error = 'Veuillez remplir tous les champs.';
             return;
         }
 
+        this.loading = true;
         this.authService.login(this.email, this.password).subscribe({
-            next: (user) => {
-                console.log('Login réussi pour:', user);  // Debug
+            next: () => {
                 this.router.navigate(['/dashboard']);
             },
             error: (err) => {
-                this.error = err.message || 'Erreur lors de la connexion';
-                console.error('Erreur login:', err);
+                this.error = err.message || 'Email ou mot de passe incorrect';
+                this.loading = false;
             }
         });
     }

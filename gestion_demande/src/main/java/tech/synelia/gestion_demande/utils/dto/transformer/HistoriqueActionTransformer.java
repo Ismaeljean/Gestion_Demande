@@ -39,9 +39,9 @@ public interface HistoriqueActionTransformer {
 	@FullTransformerQualifier
 	@Named("toFullDto")
 	@Mappings({
-		@Mapping(source="entity.dateAction", dateFormat="dd/MM/yyyy", target="dateAction"),
-		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy", target="updatedAt"),
-		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy", target="createdAt"),
+		@Mapping(source="entity.dateAction", dateFormat="dd/MM/yyyy HH:mm:ss", target="dateAction"),
+		@Mapping(source="entity.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="updatedAt"),
+		@Mapping(source="entity.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss", target="createdAt"),
 		@Mapping(source="entity.user.id", target="userId"),
 		@Mapping(source="entity.user.nom", target="userNom"),
 		@Mapping(source="entity.user.prenom", target="userPrenom"),
@@ -77,13 +77,13 @@ public interface HistoriqueActionTransformer {
 	@Mappings({
 		@Mapping(source="dto.id", target="id"),
 		@Mapping(source="dto.action", target="action"),
-		@Mapping(source="dto.dateAction", dateFormat="dd/MM/yyyy",target="dateAction"),
+		@Mapping(source="dto.dateAction", dateFormat="dd/MM/yyyy HH:mm:ss",target="dateAction"),
 		@Mapping(source="dto.commentaire", target="commentaire"),
 		@Mapping(source="dto.createdBy", target="createdBy"),
 		@Mapping(source="dto.updatedBy", target="updatedBy"),
 		@Mapping(source="dto.deletedBy", target="deletedBy"),
-		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy",target="updatedAt"),
-		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy",target="createdAt"),
+		@Mapping(source="dto.updatedAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="updatedAt"),
+		@Mapping(source="dto.createdAt", dateFormat="dd/MM/yyyy HH:mm:ss",target="createdAt"),
 		@Mapping(source="dto.isDeleted", target="isDeleted"),
 		@Mapping(source="user", target="user"),
 		@Mapping(source="demande", target="demande"),
